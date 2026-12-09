@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>znxes | دراپ‌شیپینگ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="waves" id="waves" aria-hidden="true"></div>
+
+<header><div class="wrap bar">
+  <a class="logo" href="#products">🛒 znxes</a>
+  <a class="admin-link" href="admin.html">پنل مدیریت <span aria-hidden="true">↗</span></a>
+  <input class="search" id="q" type="search" placeholder="جستجوی محصول…">
+  <button class="cart-btn" id="open">سبد خرید<span class="badge" id="cnt">۰</span></button>
+</div></header>
+
+<div id="home">
+  <section class="hero"><div class="wrap">
+    <h1>لوازم خانگی هوشمند با قیمت مناسب</h1>
+    <p>ارسال به سراسر کشور، ضمانت اصالت کالا و پشتیبانی هر روز هفته.</p>
+    <a class="cta" href="#products">مشاهده محصولات</a>
+  </div></section>
+  <div class="tick"><div id="tk"></div></div>
+
+  <main class="wrap">
+    <div class="perks">
+      <div class="perk"><b>🚚 ارسال سریع</b>تحویل ۳ تا ۷ روز کاری</div>
+      <div class="perk"><b>🔒 پرداخت امن</b>درگاه معتبر بانکی</div>
+      <div class="perk"><b>↩️ بازگشت کالا</b>تا ۷ روز پس از دریافت</div>
+    </div>
+
+    <h2>دسته‌بندی محصولات</h2>
+    <div class="cat-grid" id="cats"></div>
+
+    <h2 id="products">محصولات</h2>
+    <div class="fbar" id="fbar"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<main class="wrap" id="detail" hidden></main>
+
+<footer>© ۱۴۰۵ znxes — همه حقوق محفوظ است</footer>
+
+<div class="shade" id="shade"></div>
+<aside id="drawer" aria-label="سبد خرید">
+  <div class="ah"><span>سبد خرید شما</span><button class="x" id="close" aria-label="بستن">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="af">
+    <div class="tot"><span>جمع کل</span><span id="sum">۰ تومان</span></div>
+    <button class="buy" id="buy">ثبت سفارش</button>
+  </div>
+</aside>
+<div class="toast" id="toast">به سبد اضافه شد</div>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
