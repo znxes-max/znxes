@@ -27,20 +27,30 @@
 
 <div class="waves" id="waves" aria-hidden="true"></div>
 
-<header><div class="wrap bar">
-  <div class="brand-wrap">
-    <a class="logo" href="#products"><img src="logo.png" alt="znxes"><span>znxes</span></a>
-    <a class="panel-btn" href="admin.html">⚙️ پنل</a>
+<header>
+  <div class="wrap bar">
+    <div class="brand-wrap">
+      <a class="logo" href="#home"><img src="logo.png" alt="znxes"><span>znxes</span></a>
+      <a class="panel-btn" href="admin.html">⚙️ پنل</a>
+    </div>
+    <div class="searchwrap">
+      <input class="search" id="q" type="search" placeholder="جستجوی محصول…" autocomplete="off">
+      <div class="sug" id="sug" hidden></div>
+    </div>
+    <button class="cart-btn" id="open">سبد خرید<span class="badge" id="cnt">۰</span></button>
   </div>
-  <input class="search" id="q" type="search" placeholder="جستجوی محصول…">
-  <button class="cart-btn" id="open">سبد خرید<span class="badge" id="cnt">۰</span></button>
-</div></header>
+  <nav class="menu" id="menu" aria-label="منوی خرید"></nav>
+</header>
 
+<!-- ========== صفحه اول ========== -->
 <div id="home">
   <section class="hero"><div class="wrap">
-    <h1>لوازم خانگی هوشمند با قیمت مناسب</h1>
-    <p>ارسال به سراسر کشور، ضمانت اصالت کالا و پشتیبانی هر روز هفته.</p>
-    <a class="cta" href="#products">مشاهده محصولات</a>
+    <h1>لوازم خانگی هوشمند، خانه‌ای آسوده‌تر</h1>
+    <p>از یخچال و ماشین لباسشویی تا قهوه‌ساز و جارو شارژی؛ هر چیزی که خانه‌ات برای راحتی بیشتر لازم دارد، یک‌جا و با ضمانت اصالت کالا.</p>
+    <div class="hero-btns">
+      <a class="cta" href="#shop">مشاهده محصولات</a>
+      <button class="cta ghost" data-scroll="guide">راهنمای خرید</button>
+    </div>
   </div></section>
   <div class="tick"><div id="tk"></div></div>
 
@@ -51,15 +61,103 @@
       <div class="perk"><b>↩️ بازگشت کالا</b>تا ۷ روز پس از دریافت</div>
     </div>
 
-    <h2>دسته‌بندی محصولات</h2>
-    <div class="cat-grid" id="cats"></div>
+    <section class="sec">
+      <h2 class="rv">چرا لوازم خانگی هوشمند؟</h2>
+      <p class="sub rv">دستگاه‌های امروزی فقط کار را انجام نمی‌دهند؛ زمان، انرژی و هزینه‌ات را هم کمتر می‌گیرند.</p>
+      <div class="why">
+        <div class="why-c gl rv"><span class="ico">⚡</span><h3>مصرف انرژی کمتر</h3><p>مدل‌های جدید با برچسب انرژی بهتر و موتور اینورتر، برق و آب کمتری مصرف می‌کنند و در بلندمدت هزینه‌ها را پایین می‌آورند.</p></div>
+        <div class="why-c gl rv"><span class="ico">⏱️</span><h3>صرفه‌جویی در زمان</h3><p>برنامه‌های خودکار شستشو، پخت و نظافت، ساعت‌ها از کارهای روزانه‌ات کم می‌کنند.</p></div>
+        <div class="why-c gl rv"><span class="ico">📱</span><h3>کنترل راحت‌تر</h3><p>بسیاری از مدل‌ها تایمر، حالت‌های هوشمند و حتی امکان کنترل از راه دور دارند.</p></div>
+        <div class="why-c gl rv"><span class="ico">🛡️</span><h3>دوام و پشتیبانی</h3><p>گارانتی و خدمات پس از فروش، خیالت را از بابت خرید راحت می‌کند.</p></div>
+      </div>
+    </section>
 
-    <h2 id="products">محصولات</h2>
+    <section class="sec" id="guide">
+      <h2 class="rv">راهنمای خرید</h2>
+      <p class="sub rv">قبل از خرید، چند نکته ساده می‌تواند از اشتباه‌های پرهزینه جلوگیری کند.</p>
+      <div class="guides">
+        <div class="guide-c gl rv"><h3>🧊 چطور یخچال مناسب انتخاب کنیم؟</h3>
+          <ul><li>ظرفیت (بر حسب فوت) را با تعداد اعضای خانواده هماهنگ کن؛ خانواده پرجمعیت‌تر، ظرفیت بیشتر.</li>
+          <li>به برچسب مصرف انرژی دقت کن؛ یخچال شبانه‌روز روشن است و روی قبض برق اثر مستقیم دارد.</li>
+          <li>قبل از خرید، ابعاد محل قرارگیری و عرض درها را اندازه بگیر.</li></ul>
+          <a class="gbtn" href="#c-fridge">مشاهده یخچال‌ها ←</a></div>
+
+        <div class="guide-c gl rv"><h3>🧺 راهنمای خرید ماشین لباسشویی</h3>
+          <ul><li>ظرفیت ۷ تا ۹ کیلوگرم برای بیشتر خانواده‌ها مناسب است.</li>
+          <li>موتور اینورتر معمولاً کم‌صداتر و کم‌مصرف‌تر است.</li>
+          <li>وجود برنامه‌های شستشوی سریع و لباس‌های ظریف را بررسی کن.</li></ul>
+          <a class="gbtn" href="#c-washer">مشاهده ماشین‌های لباسشویی ←</a></div>
+
+        <div class="guide-c gl rv"><h3>📺 تلویزیون مناسب خانه تو کدام است؟</h3>
+          <ul><li>اندازه صفحه را با فاصله نشیمن تا تلویزیون هماهنگ کن.</li>
+          <li>رزولوشن 4K برای فیلم و بازی تصویر دقیق‌تری می‌دهد.</li>
+          <li>اگر از اینترنت فیلم می‌بینی، سیستم‌عامل هوشمند اهمیت دارد.</li></ul>
+          <a class="gbtn" href="#c-tv">مشاهده تلویزیون‌ها ←</a></div>
+
+        <div class="guide-c gl rv"><h3>🍽️ ماشین ظرفشویی را چطور انتخاب کنیم؟</h3>
+          <ul><li>ظرفیت (تعداد نفرات) را با اعضای خانواده بسنج.</li>
+          <li>برنامه‌های شستشو و گزینه خشک‌کن را مقایسه کن.</li>
+          <li>مصرف آب و برق و میزان صدا را از فروشنده بپرس.</li></ul>
+          <a class="gbtn" href="#c-dishwasher">مشاهده ماشین‌های ظرفشویی ←</a></div>
+
+        <div class="guide-c gl rv"><h3>🧹 جارو برقی یا شارژی؟</h3>
+          <ul><li>جارو شارژی سبک‌تر است و راحت‌تر جابه‌جا می‌شود؛ مدل‌های برقی معمولاً مکش پایدارتری دارند.</li>
+          <li>فیلتر هپا برای افراد حساس به گرد و غبار مفید است.</li>
+          <li>زمان کارکرد باتری و وزن دستگاه را حتماً چک کن.</li></ul>
+          <a class="gbtn" href="#c-vacuum">مشاهده جاروها ←</a></div>
+
+        <div class="guide-c gl rv"><h3>☕ قهوه‌ساز مناسب سلیقه تو</h3>
+          <ul><li>اسپرسوساز برای قهوه غلیظ و کاپوچینو؛ قهوه‌ساز دریپ برای مصرف روزانه و حجم بیشتر.</li>
+          <li>ظرفیت مخزن و سهولت تمیز کردن را در نظر بگیر.</li>
+          <li>اگر شیر کف‌دار دوست داری، بخارساز داشته باشد.</li></ul>
+          <a class="gbtn" href="#c-coffee">مشاهده قهوه‌سازها ←</a></div>
+      </div>
+      <div class="more rv"><span>دسته‌های دیگر:</span>
+        <a href="#c-cooking">پخت و پز</a><a href="#c-iron">اتو</a><a href="#c-hair">سشوار و ابزار مو</a>
+        <a href="#c-chopper">خردکن برقی</a><a href="#c-grinder">گوشت‌کوب</a><a href="#c-cookware">ظروف آشپزی</a>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="rv">نکات نگهداری</h2>
+      <p class="sub rv">با چند عادت ساده، عمر لوازم خانگی‌ات بیشتر می‌شود.</p>
+      <ul class="care">
+        <li class="rv">فیلتر جارو و ماشین ظرفشویی را مرتب تمیز کن.</li>
+        <li class="rv">ماشین لباسشویی را بیشتر از ظرفیتش پر نکن.</li>
+        <li class="rv">یخچال را دور از منبع گرما بگذار و در آن را بی‌دلیل زیاد باز نگه نکن.</li>
+        <li class="rv">برای قهوه‌ساز و اتو بخار، به‌موقع جرم‌گیری انجام بده.</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h2 class="rv">سوالات متداول</h2>
+      <div class="faq">
+        <details class="rv"><summary>ارسال چقدر طول می‌کشد؟</summary><p>معمولاً ۳ تا ۷ روز کاری، بسته به شهر و موجودی کالا.</p></details>
+        <details class="rv"><summary>کالاها گارانتی دارند؟</summary><p>کالاها با ضمانت اصالت و سلامت فیزیکی عرضه می‌شوند و مدت گارانتی هر محصول در صفحه خودش نوشته شده است.</p></details>
+        <details class="rv"><summary>امکان بازگشت کالا هست؟</summary><p>بله، تا ۷ روز پس از دریافت و با رعایت شرایط بازگشت کالا.</p></details>
+        <details class="rv"><summary>چطور سفارش بدهم؟</summary><p>محصول را از منوی بالا پیدا کن، به سبد خرید اضافه کن و سفارش را ثبت کن.</p></details>
+      </div>
+    </section>
+
+    <section class="cta-band gl rv">
+      <h2>آماده خرید هستی؟</h2>
+      <p>همه دسته‌ها را از منوی بالا ببین یا یک‌راست سراغ همه محصولات برو.</p>
+      <a class="cta" href="#shop">مشاهده همه محصولات</a>
+    </section>
+  </main>
+</div>
+
+<!-- ========== صفحه محصولات ========== -->
+<div id="shop" hidden>
+  <main class="wrap">
+    <div class="shop-head"><h2 id="stitle">همه محصولات</h2><span id="scount"></span></div>
+    <div class="cat-grid" id="cats"></div>
     <div class="fbar" id="fbar"></div>
     <div class="grid" id="grid"></div>
   </main>
 </div>
 
+<!-- ========== صفحه یک محصول ========== -->
 <main class="wrap" id="detail" hidden></main>
 
 <footer>© ۱۴۰۵ znxes — همه حقوق محفوظ است</footer>
