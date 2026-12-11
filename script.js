@@ -2,30 +2,48 @@ const fa=n=>Number(n).toLocaleString("fa-IR");
 const $=id=>document.getElementById(id);
 const pct=p=>Math.round((p.old-p.price)/p.old*100);
 const pic=(p,i=0)=>p.imgs&&p.imgs[i]?`<img src="${p.imgs[i]}" alt="${p.name}">`:p.e;
+const catOf=id=>CATS.find(c=>c.id===id);
 
-let cart={},cat="all",term="",cur={p:null,ci:0,im:0};
+/* یکسان‌سازی متن برای جستجو (ی/ک عربی، فاصله مجازی، اعداد فارسی و عربی) */
+const norm=s=>String(s)
+  .replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200f]/g,"")
+  .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+  .replace(/\s+/g," ").trim().toLowerCase();
+const match=(p,t)=>{
+  const c=catOf(p.cat);
+  const hay=norm(p.name+" "+(c?c.n:"")+" "+(p.brand||""));
+  return norm(t).split(" ").every(w=>hay.includes(w));
+};
+
+let cart={},cat="all",term="",cur={p:null,ci:0,im:0},keep=false,lastList="#shop";
 try{cart=JSON.parse(localStorage.getItem("cart2")||"{}")||{}}catch(e){cart={}}
 function save(){try{localStorage.setItem("cart2",JSON.stringify(cart))}catch(e){}}
 
-/* ---------- دسته‌بندی‌ها ---------- */
-function renderCats(){
-  $("cats").innerHTML=CATS.map(c=>`
-    <button class="tile${c.id===cat?" on":""}" data-c="${c.id}">
-      <span class="tile-pic">${c.img?`<img src="${c.img}" alt="${c.n}">`:c.e}</span>
-      <span class="tile-n">${c.n}</span>
-    </button>`).join("");
-  const cc=CATS.find(c=>c.id===cat);
-  $("fbar").innerHTML=cc?`<span>دسته: <b>${cc.n}</b></span><button class="clr">نمایش همه</button>`:"";
-}
-function pick(id){
-  cat=id;renderCats();renderGrid();
-  if(id!=="all")$("products").scrollIntoView({behavior:"smooth"});
+/* ---------- منوی بالا ---------- */
+const ORDER=["fridge","washer","tv","dishwasher","cooking","vacuum","coffee","iron","hair","chopper","grinder","cookware"];
+const MC=[...ORDER.map(catOf).filter(Boolean),...CATS.filter(c=>!ORDER.includes(c.id))];
+function renderMenu(active){
+  const items=[["#home","🏠 خانه"],["#shop","همه محصولات"],...MC.map(c=>["#c-"+c.id,c.e+" "+c.n])];
+  $("menu").innerHTML=items.map(i=>`<a href="${i[0]}" class="${i[0]===active?"on":""}">${i[1]}</a>`).join("");
+  const a=$("menu").querySelector(".on");
+  if(a)a.scrollIntoView({inline:"center",block:"nearest",behavior:"auto"});
 }
 
-/* ---------- لیست محصولات ---------- */
-function renderGrid(){
-  setTimeout(reveal,0);
-  const list=PRODUCTS.filter(p=>(cat==="all"||p.cat===cat)&&p.name.includes(term));
+/* ---------- صفحه محصولات ---------- */
+function renderShop(){
+  const cc=catOf(cat);
+  const list=PRODUCTS.filter(p=>term?match(p,term):(cat==="all"||p.cat===cat));
+  $("stitle").textContent=term?"نتایج جستجو برای «"+term+"»":(cc?cc.n:"همه محصولات");
+  $("scount").textContent=fa(list.length)+" محصول";
+  $("fbar").innerHTML=(term||cc)?'<button class="clr">نمایش همه محصولات</button>':"";
+  $("cats").hidden=!!term;
+  $("cats").innerHTML=CATS.map(c=>`
+    <a class="tile${c.id===cat?" on":""}" href="#c-${c.id}">
+      <span class="tile-pic">${c.img?`<img src="${c.img}" alt="${c.n}">`:c.e}</span>
+      <span class="tile-n">${c.n}</span>
+    </a>`).join("");
+  document.title=(term?"جستجو":(cc?cc.n:"محصولات"))+" | znxes";
   $("grid").innerHTML=list.length?list.map(p=>`
     <div class="card"><a class="pic" href="#p${p.id}">${pic(p)}</a><div class="info">
       <span class="off">${fa(pct(p))}٪ تخفیف</span>
@@ -35,17 +53,48 @@ function renderGrid(){
       <button class="add" data-id="${p.id}">افزودن به سبد</button>
     </div></div>`).join("")
   :'<div class="empty">محصولی پیدا نشد.</div>';
+  setTimeout(reveal,0);
 }
 
-/* ---------- صفحه محصول ---------- */
+/* ---------- جستجو ---------- */
+function hideSug(){$("sug").hidden=true}
+function showSug(){
+  const box=$("sug");
+  if(!term){hideSug();return}
+  const r=PRODUCTS.filter(p=>match(p,term));
+  box.innerHTML=r.length
+    ?r.slice(0,6).map(p=>`<a href="#p${p.id}"><span>${p.e}</span><b>${p.name}</b><em>${fa(p.price)} تومان</em></a>`).join("")
+      +`<button data-all="1">${r.length>6?"مشاهده همه "+fa(r.length)+" نتیجه":"مشاهده در صفحه محصولات"}</button>`
+    :'<div class="none">محصولی پیدا نشد</div>';
+  box.hidden=false;
+}
+function go(h){if(location.hash===h)route();else location.hash=h}
+function openShop(){
+  hideSug();keep=true;
+  const h=(location.hash==="#shop"||location.hash.startsWith("#c-"))?location.hash:"#shop";
+  go(h);
+}
+$("q").oninput=e=>{term=e.target.value.trim();showSug();if(!$("shop").hidden)renderShop()};
+$("q").onfocus=showSug;
+$("q").onkeydown=e=>{
+  if(e.key==="Enter"){e.preventDefault();openShop()}
+  if(e.key==="Escape")hideSug();
+};
+$("sug").onclick=e=>{if(e.target.closest("[data-all]"))openShop()};
+document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))hideSug()});
+$("fbar").onclick=e=>{
+  if(e.target.closest("button")){term="";$("q").value="";go("#shop")}
+};
+
+/* ---------- صفحه یک محصول ---------- */
 function renderDetail(){
   const p=cur.p,c=p.colors[cur.ci];
-  const cn=CATS.find(x=>x.id===p.cat);
+  const cn=catOf(p.cat);
   const meta=[cn?`دسته: ${cn.n}`:"",p.brand?`برند: ${p.brand}`:"",p.votes?`⭐ ${fa(p.rate)} (${fa(p.votes)} نظر)`:""].filter(Boolean).join(" • ");
   const thumbs=p.imgs.length>1
     ?`<div class="thumbs">${p.imgs.map((_,i)=>`<button class="${i===cur.im?"on":""}" data-im="${i}"><img src="${p.imgs[i]}" alt=""></button>`).join("")}</div>`:"";
   $("detail").innerHTML=`
-  <a class="back" href="#products">→ بازگشت به محصولات</a>
+  <a class="back" href="${lastList}">→ بازگشت به فروشگاه</a>
   <div class="pd">
     <div class="pd-gal"><div class="pd-main">${pic(p,cur.im)}</div>${thumbs}</div>
     <div class="pd-info">
@@ -70,15 +119,14 @@ function renderDetail(){
   <h2>مشخصات فنی</h2>
   <table class="spec">${p.feats.map(f=>`<tr><th>${f[0]}</th><td>${f[1]}</td></tr>`).join("")}</table>`;
 }
-
 function showDetail(id){
   const p=PRODUCTS.find(x=>x.id===id);
-  if(!p){location.hash="#products";return}
+  if(!p){location.hash="#shop";return false}
   cur={p,ci:0,im:0};
   document.title=p.name+" | znxes";
   renderDetail();
+  return true;
 }
-
 $("detail").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.ci!==undefined){cur.ci=+b.dataset.ci;renderDetail()}
@@ -86,18 +134,42 @@ $("detail").onclick=e=>{
   else if(b.dataset.add){addToCart(cur.p.id,cur.ci)}
 };
 
-/* ---------- مسیریابی (با #p1 و #products) ---------- */
+/* ---------- مسیریابی ----------
+   #home صفحه اول | #shop همه محصولات | #c-fridge یک دسته | #p3 یک محصول */
 function route(){
-  const m=location.hash.match(/^#p(\d+)$/);
-  $("home").hidden=!!m;
-  $("detail").hidden=!m;
-  if(m){showDetail(+m[1]);window.scrollTo(0,0)}
-  else{
-    document.title="znxes | دراپ‌شیپینگ";
-    if(location.hash==="#products")setTimeout(()=>$("products").scrollIntoView(),0);
+  if(!keep){term="";$("q").value=""}
+  keep=false;hideSug();
+  const h=location.hash||"#home";
+  if(h==="#products"){location.hash="#shop";return}
+  const mp=h.match(/^#p(\d+)$/),mc=h.match(/^#c-(.+)$/);
+  let view="home",active="#home";
+  if(mp)view="detail";
+  else if(h==="#shop"||mc){
+    if(mc&&!catOf(mc[1])){location.hash="#shop";return}
+    view="shop";cat=mc?mc[1]:"all";active=mc?h:"#shop";
   }
+  if(view==="detail"){
+    if(!showDetail(+mp[1]))return;
+    active="#c-"+cur.p.cat;
+  }
+  if(view==="shop"){lastList=h;renderShop()}
+  if(view==="home")document.title="znxes | دراپ‌شیپینگ";
+  $("home").hidden=view!=="home";
+  $("shop").hidden=view!=="shop";
+  $("detail").hidden=view!=="detail";
+  renderMenu(active);
+  window.scrollTo({top:0,behavior:"auto"});
 }
 addEventListener("hashchange",route);
+
+/* دکمه‌هایی که تا یک بخش اسکرول می‌کنند */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-scroll]");
+  if(b){const t=$(b.dataset.scroll);if(t)t.scrollIntoView({behavior:"smooth"})}
+});
+document.querySelector(".logo").addEventListener("click",()=>{
+  if(!location.hash||location.hash==="#home")window.scrollTo({top:0,behavior:"smooth"});
+});
 
 /* ---------- سبد خرید ---------- */
 function addToCart(id,ci){
@@ -105,7 +177,6 @@ function addToCart(id,ci){
   cart[k]=(cart[k]||0)+1;
   save();renderCart();toast("به سبد اضافه شد");
 }
-
 function renderCart(){
   const keys=Object.keys(cart).filter(k=>cart[k]>0);
   let sum=0,count=0,html="";
@@ -123,7 +194,6 @@ function renderCart(){
   $("sum").textContent=fa(sum)+" تومان";
   $("cnt").textContent=fa(count);
 }
-
 function toggle(on){
   $("drawer").classList.toggle("on",on);
   $("shade").classList.toggle("on",on);
@@ -134,12 +204,6 @@ function toast(t){
 }
 
 /* ---------- رویدادها ---------- */
-$("cats").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  pick(b.dataset.c===cat?"all":b.dataset.c);
-};
-$("fbar").onclick=e=>{if(e.target.closest("button"))pick("all")};
-$("q").oninput=e=>{term=e.target.value.trim();renderGrid()};
 $("grid").onclick=e=>{
   const id=e.target.dataset.id;
   if(id)addToCart(+id,0);
@@ -157,14 +221,14 @@ $("buy").onclick=()=>{
   cart={};save();renderCart();toggle(false);toast("سفارش شما ثبت شد ✓");
 };
 
-/* ---------- ورود کارت‌ها از کنار هنگام اسکرول ---------- */
+/* ---------- ورود تدریجی کارت‌ها و بخش‌ها هنگام اسکرول ---------- */
 const io="IntersectionObserver" in window
   ?new IntersectionObserver(es=>{es.forEach(en=>{
       if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}
     })},{threshold:.1})
   :null;
 function reveal(){
-  document.querySelectorAll(".card:not(.in)").forEach((c,i)=>{
+  document.querySelectorAll(".card:not(.in),.rv:not(.in)").forEach((c,i)=>{
     c.style.transitionDelay=(i%4)*90+"ms";
     io?io.observe(c):c.classList.add("in");
   });
@@ -202,34 +266,8 @@ addEventListener("scroll",()=>{
 const tk=["🚚 ارسال سریع","🔒 پرداخت امن","↩️ بازگشت کالا","⭐ ضمانت اصالت","🎁 تخفیف ویژه"];
 $("tk").innerHTML=[...tk,...tk,...tk,...tk,...tk,...tk].map(x=>`<span>${x}</span>`).join("");
 
-/* ---------- شروع ---------- */
-renderCats();renderGrid();renderCart();draw();route();
-
-
-/* ---------- هاله نوری دنبال‌کننده موس در سراسر فروشگاه ---------- */
-(function(){
-  const glowSelectors = [
-    ".card",".perk",".tile-pic",".pd>div",".cart-btn",".admin-link",
-    ".cta",".tile",".add",".add-big",".buy",".back",".pic",
-    ".search",".cat",".clr",".q button",".x"
-  ].join(",");
-  document.addEventListener("pointermove",e=>{
-    document.documentElement.style.setProperty("--mouse-x",e.clientX+"px");
-    document.documentElement.style.setProperty("--mouse-y",e.clientY+"px");
-    const target=e.target.closest&&e.target.closest(glowSelectors);
-    document.querySelectorAll(".glow-target").forEach(el=>{
-      if(el!==target)el.classList.remove("glow-target");
-    });
-    if(target){
-      const r=target.getBoundingClientRect();
-      target.classList.add("glow-target");
-      target.style.setProperty("--mx",(e.clientX-r.left)+"px");
-      target.style.setProperty("--my",(e.clientY-r.top)+"px");
-    }
-  },{passive:true});
-})();
 /* ---------- نور دنبال موس روی کل سایت ---------- */
-const GL=".card,.perk,.pd>div,.tile-pic";
+const GL=".card,.perk,.pd>div,.tile-pic,.gl";
 document.addEventListener("pointermove",e=>{
   const st=document.documentElement.style;
   st.setProperty("--sx",e.clientX+"px");
@@ -249,4 +287,6 @@ document.addEventListener("pointermove",e=>{
   const t=setTimeout(done,2700);
   it.onclick=()=>{clearTimeout(t);it.classList.add("skip");done()};
 })();
-renderCats();renderGrid();renderCart();draw();route();
+
+/* ---------- شروع ---------- */
+renderCart();draw();route();reveal();
